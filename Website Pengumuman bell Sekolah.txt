@@ -1,0 +1,54 @@
+Source code aplikasi bel sekolah otomatis berbasis PHP Native dan MySQL. Cukup satu komputer di ruang TU atau piket yang tersambung ke ampli: buka halaman Konsol bel di Chrome, tekan Aktifkan, lalu bel berbunyi sendiri tepat waktu sesuai jadwal, lengkap dengan pengumuman suara Bahasa Indonesia seperti "Waktu istirahat telah tiba". Tidak perlu beli mesin bel digital atau software berlisensi.
+
+Jadwal disusun dalam profil (Reguler, Jumat, Ujian, Ramadhan) dan dibagi per hari. Minggu ujian, class meeting, dan libur nasional cukup ditandai di kalender. Guru piket bisa membunyikan bel manual, sirine evakuasi, atau menyiarkan pengumuman dari templat. Tampilannya seperti panel amplifier dengan jam LED besar, hitung mundur bel berikutnya, dan daftar jadwal hari ini.
+Cara kerja
+Data tersimpan di MySQL: profil, jadwal, pembagian profil per hari, tanggal khusus, suara, templat pengumuman, riwayat bel, pengaturan, dan pengguna. Profil yang berlaku dihitung server: tanggal khusus di kalender mengalahkan profil harian. Konsol mengambil jadwal hari ini lewat API JSON, menyamakan jamnya dengan jam server, lalu memeriksa jadwal empat kali per detik. Jadwal disegarkan tiap 5 menit, saat tab kembali aktif, dan otomatis saat berganti hari.
+
+Saat bel tiba, konsol lebih dulu mengklaim bel itu ke server. Tabel riwayat memakai kunci unik tanggal + jadwal, sehingga bila konsol dibuka di beberapa komputer hanya satu yang membunyikan bel. Server juga menolak bel yang belum waktunya, yang sudah lewat lebih dari 2 menit, dan yang berasal dari profil lain, serta menghormati saklar Otomatis ON/OFF. Nada bawaan dibuat dengan Web Audio API tanpa berkas suara. Bel, bel manual, dan pengumuman diputar lewat satu antrean agar tidak saling tumpuk, dan pengumuman dibacakan dengan text-to-speech browser.
+
+Ada dua peran: admin dan operator untuk guru piket atau TU. Keamanan memakai PDO prepared statement, CSRF di semua form dan API, password_hash, batas percobaan masuk per IP, unggahan suara yang diperiksa dari isi berkas (MP3/WAV/OGG) dan disimpan dengan nama acak, .htaccess yang menutup folder internal dan uploads, serta ekspor CSV riwayat yang aman dari formula injection.
+Fitur
+Konsol bel bergaya panel amplifier: jam LED besar, tanggal, profil hari ini
+Hitung mundur ke bel berikutnya dan daftar jadwal hari ini yang bergulir otomatis
+Bel berbunyi otomatis tepat di detiknya, jam disamakan dengan server (WIB)
+Aman dibuka di beberapa komputer: setiap bel hanya berbunyi sekali
+Bel yang terlewat lebih dari 2 menit tidak dibunyikan menyusul
+Pengumuman suara otomatis setelah bel (text-to-speech Bahasa Indonesia)
+6 nada bawaan tanpa berkas: ding-dong, bel listrik, Westminster, tiga nada, lonceng, sirine
+Upload suara sendiri MP3/WAV/OGG (lagu wajib, bel khas sekolah)
+Profil jadwal: Reguler, Jumat, Ujian, Ramadhan, bisa ditambah dan disalin
+Atur profil per hari, Sabtu/Minggu tanpa bel
+Kalender tanggal khusus: minggu ujian, class meeting, libur nasional
+Pratinjau 14 hari ke depan profil mana yang berlaku
+Geser semua bel sekian menit sekaligus (upacara molor, rapat mendadak)
+Bel manual dan sirine evakuasi sekali tekan
+Siarkan pengumuman dari templat atau ketik sendiri
+Saklar Otomatis ON/OFF, volume, tombol Stop, dan layar penuh
+Riwayat bel otomatis, manual, pengumuman, dan uji lengkap dengan siapa yang menekan
+Ekspor riwayat ke CSV
+Dua peran: admin dan operator (guru piket / TU)
+Responsif: konsol nyaman dipakai dari HP
+Data contoh SMP lengkap 4 profil dan 37 bel, jalan di XAMPP tanpa framework
+Panduan instalasi
+Kebutuhan: PHP 8.1 atau lebih baru dan MySQL/MariaDB (XAMPP atau Laragon), browser Google Chrome atau Microsoft Edge di komputer bel.
+
+Ekstrak file ZIP lalu pindahkan folder bel-sekolah ke folder web server:
+
+XAMPP: C:\xampp\htdocs\bel-sekolah
+Laragon: C:\laragon\www\bel-sekolah
+Jalankan Apache dan MySQL.
+
+Buka http://localhost/phpmyadmin, klik Import, pilih database/bel_sekolah.sql, lalu klik Import.
+
+Atau lewat terminal:
+
+mysql -u root -p < database/bel_sekolah.sql
+Jika user/password MySQL kamu bukan bawaan XAMPP, sesuaikan config/database.php.
+
+Buka http://localhost/bel-sekolah lalu masuk:
+
+Admin: admin / admin123
+Guru piket: piket / piket123
+Sambungkan output audio komputer ke ampli sekolah, matikan mode Sleep, buka Konsol bel, tekan Aktifkan sekarang, dan biarkan tab tetap terbuka.
+
+Sesuaikan jadwal di menu Jadwal, Profil & hari, dan Kalender, lalu ganti semua kata sandi di menu Akun.
